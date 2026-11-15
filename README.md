@@ -1,32 +1,20 @@
 # 小棋星乐园
 
-一个为小学阶段孩子设计的棋类启蒙学习平台，包含：
+给小学阶段孩子练习棋类和魔方的网页。每个项目包含分阶段课程、互动练习和挑战，进度和星星保存在当前浏览器。
 
-- 五子棋：5 个成长阶段与连续进攻练习
-- 中国象棋：6 个启蒙阶段、棋子走法与人机对局
-- 围棋：6 个启蒙阶段、气与提子练习和 9 路对局
+| 项目 | 学习内容 |
+|---|---|
+| 五子棋 | 五连、攻防、双重威胁和分级对局 |
+| 中国象棋 | 棋子走法、将军与解围和分级对局 |
+| 围棋 | 9 路棋盘、气、提子、连接和数子 |
+| 魔方 | 三阶魔方配色、公式教学和分级复原练习 |
+| 军棋 | 双人明棋、军衔、排雷、铁路和夺旗 |
+| 中国跳棋 | 走子、借桥、连续跳跃和入营 |
+| 国际象棋 | 棋子走法、特殊规则、将杀和分级对局 |
 
-所有内容均可直接在浏览器中使用，不需要安装软件。学习进度保存在当前设备的浏览器中。
+[主网站](https://star-gomoku-kids.handsun85.chatgpt.site/) · [GitHub Pages](https://handsun85s.github.io/little-chess-star/)
 
-## 在线使用
+使用任意静态文件服务器打开本仓库根目录。四组测试不需要安装依赖，从项目根目录运行 `node --test test-*.cjs`。
 
-- GitHub Pages：<https://handsun85s.github.io/little-chess-star/>
-- 备用地址：<https://star-gomoku-kids.handsun85.chatgpt.site/>
-
-## 本地运行
-
-这是一个无需构建的静态网站。使用任意静态文件服务器打开 `dist` 目录即可。
-
-## 项目结构
-
-```text
-dist/
-  index.html   页面结构
-  styles.css   视觉样式与响应式布局
-  app.js       三种棋类课程、规则和人机练习
-```
-
-## 部署
-
-推送到 `main` 分支后，GitHub Actions 会自动把 `dist` 目录发布到 GitHub Pages。
+[需求与验收](docs/requirements.md) · [架构与发布](docs/architecture.md) · [进度与验证](docs/progress.md)
 
