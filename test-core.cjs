@@ -119,4 +119,60 @@ browser()(`
   [...timers.values()][0]();
   assert.equal(gameProgress().course[0].solved,1);
 `);
-console.log('PASS: curriculum unlock and reload, restart and navigation isolation, Go passes and scoring, core rules of four modules.');
+browser()(`
+  openGame('gomoku');setupMode('puzzle');
+  // Both ends of an open four win. Finish the exercises before the knowledge card.
+  gmPuzzleMove(1,5);
+  assert.equal(stageProgress().solved,1);
+  for(let i=1;i<6;i++){
+    $('#continueBtn').onclick();
+    gmPuzzleMove(...state.puzzle.steps[0]);
+  }
+  assert.equal(state.nextAction,'nextLesson');
+  $('#continueBtn').onclick();
+  assert.equal(state.stage,0);
+  $('#learnedBtn').onclick();
+  assert.equal(state.stage,1);
+  assert.equal(state.mode,'lesson');
+  assert.equal(gameProgress().unlocked,1);
+  for(const [game,move] of [
+    ['gomoku',()=>gmClick({clientX:330,clientY:330})],
+    ['xiangqi',()=>{xqClick({clientX:50,clientY:423});xqClick({clientX:50,clientY:360})}],
+    ['go',()=>goClick({clientX:330,clientY:330})],
+    ['go',()=>goPass(1)]
+  ]){
+    openGame(game);setupMode('battle','easy');
+    const snapshot=()=>JSON.stringify([state.board,state.moves,state.turn,state.goHistory,state.passes,state.last]);
+    const before=snapshot();move();const late=[...timers.values()].at(-1);
+    undoRound();late();assert.equal(snapshot(),before);
+    move();[...timers.values()].at(-1)();assert.equal(state.moves,2);
+    undoRound();assert.equal(snapshot(),before);
+    assert.equal($('#undoBtn').disabled,true);
+  }
+`);
+browser()(`
+  for(const puzzles of XQ_PUZZLES)for(const p of puzzles)
+    assert(xqLegal(xqFromPieces(p.pieces),...p.from,...p.to),p.coach);
+  for(const puzzles of GO_PUZZLES)for(const p of puzzles)
+    assert(goTry(goFromPuzzle(p),...p.to,1),p.coach);
+  for(const puzzles of CUBE_PUZZLES)for(const p of puzzles){
+    cubePrepare(p.solution);state.cubeSequence.forEach(cubeMove);
+    assert(cubeIsSolved(),p.coach);
+  }
+  openGame('gomoku');
+  for(let s=0;s<GM_BASES.length;s++)for(let n=0;n<6;n++){
+    state.stage=s;stageProgress().solved=n;
+    setupMode('puzzle');
+    const reward=gameProgress().stars;
+    for(const [x,y] of state.puzzle.steps){
+      assert.equal(state.board[y][x],0);
+      gmPuzzleMove(x,y);
+      if(!state.over)[...timers.values()].at(-1)();
+    }
+    assert(state.over);assert.equal(stageProgress().solved,n+1);
+    assert.equal(gameProgress().stars-reward,Number($('#rewardStars').textContent));
+  }
+  localStorage.setItem=()=>{throw Error('storage unavailable')};
+  save();
+`);
+console.log('PASS: unlock in either order, reload, round undo, Go passes, delayed actions and puzzle targets.');
