@@ -176,3 +176,53 @@ browser()(`
   save();
 `);
 console.log('PASS: unlock in either order, reload, round undo, Go passes, delayed actions and puzzle targets.');
+
+// Keep the photographed position and both winning continuations as a fixture.
+browser()(`
+  openGame('gomoku');
+  function flush(){[...timers.values()].at(-1)()}
+  for(const [index,transform] of [[0,gmTransforms[0]],[2,gmTransforms[1]],[4,gmTransforms[2]]]){
+    for(const end of [[6,2],[2,6]]){
+      state.stage=4;stageProgress().solved=index;setupMode('puzzle');
+      gmPuzzleMove(...transform([4,4]));flush();
+      assert.equal(state.puzzleStep,1);
+      const expected=Array.from({length:11},()=>Array(11).fill(0));
+      for(const [v,coords] of [[1,[[2,5],[3,5],[4,4],[5,4],[5,3],[6,6]]],
+                              [2,[[4,5],[5,5],[6,5],[3,3],[7,7]]]]){
+        for(const [x,y] of coords.map(transform))expected[y][x]=v;
+      }
+      assert.deepEqual(state.board,expected);
+      hint();
+      const points=[[6,2],[2,6]].map(transform).sort();
+      assert.deepEqual(state.hint.points.slice().sort(),points);
+      assert.match($('#coachText').textContent,/活四/);
+      for(let n=0;n<2;n++){
+        gmPuzzleMove(...transform([6,4]));flush();
+        assert(!state.over);assert.equal(stageProgress().solved,index);
+        assert.deepEqual(state.board,expected);
+      }
+      assert.deepEqual(state.hint.points.slice().sort(),points);
+      gmPuzzleMove(...transform(end));
+      assert(state.over);assert.equal(stageProgress().solved,index+1);
+      assert.equal(gmWinningPoints(state.board,2).length,0);
+      assert.equal(gmWinningPoints(state.board,1).length,2);
+      assert.match($('#resultText').textContent,/活四/);
+    }
+  }
+  // Black can make an open four here, but White would win first.
+  state.stage=3;stageProgress().solved=0;setupMode('puzzle');
+  hint();assert.deepEqual(state.hint.points,[[7,5]]);
+  gmPuzzleMove(7,4);flush();assert.equal(state.puzzleStep,0);
+  assert.match($('#coachText').textContent,/堵/);
+  // Both extensions must result in a real block and a playable winning point.
+  for(let n=0;n<6;n++)for(let side=0;side<2;side++){
+    state.stage=1;stageProgress().solved=n;setupMode('puzzle');hint();
+    assert.equal(state.hint.points.length,2);
+    const [x,y]=state.hint.points[side];
+    gmPuzzleMove(x,y);flush();assert.equal(state.board[y][x],1);
+    assert.equal(state.puzzleStep,1);hint();
+    assert.equal(state.hint.points.length,1);
+    const [a,b]=state.hint.points[0];gmPuzzleMove(a,b);
+    assert(state.over&&gmWin(a,b,1));
+  }
+`);

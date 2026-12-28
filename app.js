@@ -38,9 +38,9 @@ const CUBE_CURRICULUM=[
 const GM_BASES=[
  [{black:[[2,5],[3,5],[4,5],[5,5]],white:[[3,4],[5,6],[7,7]],steps:[[6,5]],coach:'先找能马上连成五的位置。'},{black:[[3,3],[4,4],[5,5],[6,6]],white:[[3,6],[6,3],[7,4]],steps:[[7,7]],coach:'斜线也要从头数到尾。'}],
  [{black:[[3,5],[4,5],[5,5]],white:[[4,3],[6,3],[7,7]],steps:[[6,5],[7,5]],replies:[[2,5]],coach:'先接成两头都空的四颗。对手挡住一头后，再完成连五。'},{black:[[5,3],[5,4],[5,5]],white:[[3,4],[7,6],[3,7]],steps:[[5,6],[5,7]],replies:[[5,2]],coach:'别急着只看这一手，要提前看见对手挡完以后的位置。'}],
- [{black:[[3,5],[4,5],[5,3],[5,4]],white:[[3,3],[7,7],[6,8]],steps:[[5,5],[5,6]],replies:[[2,5]],coach:'找到横线和竖线的交叉点，一颗棋子同时帮助两条线。'},{black:[[3,3],[4,4],[3,7],[4,6]],white:[[7,3],[7,6],[2,5]],steps:[[5,5],[6,4]],replies:[[2,8]],coach:'两条斜线在哪里相遇？先制造双重威胁。'}],
- [{black:[[2,5],[4,4],[5,4],[6,4]],white:[[3,5],[4,5],[5,5],[6,5]],steps:[[7,5],[7,4]],replies:[[3,6]],coach:'白棋只差一步。先找到唯一防守点，再顺势从旁边反击。'},{black:[[5,2],[4,6],[6,6]],white:[[5,3],[5,4],[5,5],[3,7]],steps:[[5,6],[7,6]],replies:[[3,6]],coach:'先封住竖线危险，再观察自己的横线。'}],
- [{black:[[2,5],[3,5],[4,4],[5,3],[6,6]],white:[[4,5],[5,5],[3,3],[7,7]],steps:[[5,4],[6,4]],replies:[[6,5]],coach:'同时检查进攻、防守和交叉点。这一题要连续走对两步。'},{black:[[3,4],[4,4],[5,3],[5,5],[6,6]],white:[[3,5],[4,5],[6,4],[7,3]],steps:[[5,4],[5,6]],replies:[[2,4]],coach:'先想对手最强的回答，再选择不会失去主动的一步。'}]
+ [{black:[[3,5],[4,5],[5,3],[5,4]],white:[[3,3],[7,7],[6,8]],steps:[[5,5],[5,6]],replies:[[2,5]],coach:'找到横线和竖线的交叉点，一颗棋子同时帮助两条线。'},{black:[[3,3],[4,4],[3,7],[4,6]],white:[[7,3],[7,6],[2,5]],steps:[[5,5],[6,6]],replies:[[2,8]],coach:'两条斜线在哪里相遇？先制造双重威胁。'}],
+ [{black:[[2,5],[4,4],[5,4],[6,4]],white:[[3,5],[4,5],[5,5],[6,5]],steps:[[7,5],[7,4]],replies:[[3,6]],coach:'白棋只差一步。先找到唯一防守点，再顺势从旁边反击。'},{black:[[5,1],[4,6],[6,6]],white:[[5,2],[5,3],[5,4],[5,5],[3,7]],steps:[[5,6],[7,6]],replies:[[3,6]],coach:'先封住竖线危险，再观察自己的横线。'}],
+ [{black:[[2,5],[3,5],[5,4],[5,3],[6,6]],white:[[4,5],[5,5],[3,3],[7,7]],steps:[[4,4],[6,2]],replies:[[6,5]],coach:'两颗黑棋之间空了一格。先补上它，让斜线两头都能进攻。',afterReply:'白棋忙着连三，漏防了！看看黑棋的斜线，怎样让两头都能赢？'},{black:[[3,4],[4,4],[5,3],[5,4],[6,6]],white:[[3,5],[4,5],[6,4],[7,3]],steps:[[5,5],[7,7]],replies:[[5,2]],coach:'先想对手最强的回答，再选择不会失去主动的一步。'}]
 ];
 const gmTransforms=[([x,y])=>[x,y],([x,y])=>[10-y,x],([x,y])=>[10-x,y]];
 function gmPuzzle(stage,index){const b=GM_BASES[stage][index%2],tf=gmTransforms[Math.floor(index/2)%3],map=(a=[])=>a.map(tf);return{...b,black:map(b.black),white:map(b.white),steps:map(b.steps),replies:map(b.replies)}}
@@ -251,7 +251,7 @@ $('#gameView').dataset.game=state.game;
 $('#hintBtn').disabled=false;$('#resetBtn').disabled=false;
 state.selected=null;state.legal=[];state.hint=null;state.mistakes=0;state.moves=0;state.passes=0;state.goHistory=[];state.cubeSequence=[];state.over=false;state.turn=state.game==='xiangqi'?'r':1;$('#celebration').classList.remove('show');$('#lessonPanel').classList.remove('show');$('#passBtn').classList.add('hidden');$('#goEndBtn').classList.add('hidden');$('#cubeControls').classList.add('hidden')}
 function setupMode(mode,battleLevel){state.mode=mode;if(mode==='battle')state.level=battleLevel||levelForGame();clearBoard();$('.level-card').style.display=mode==='battle'?'block':'none';$('#levelKicker').textContent=state.game==='cube'?'训练难度':'电脑难度';$('#levelTitle').textContent=state.game==='cube'?'选择还原步数':'选择挑战伙伴';$('#boardWrap').classList.toggle('xiangqi-board',state.game==='xiangqi');$('#boardWrap').classList.toggle('cube-board',state.game==='cube');if(state.game==='gomoku')setupGM(mode);else if(state.game==='xiangqi')setupXQ(mode);else if(state.game==='go')setupGo(mode);else setupCube(mode);showView('gameView');draw();speak(mode==='lesson'?currentStage().lessonText+currentStage().rule:$('#coachText').textContent)}
-function setupGM(mode){canvas.width=660;canvas.height=660;state.board=Array.from({length:11},()=>Array(11).fill(0));const c=currentStage();$('#coachAvatar').textContent='★';$('#tinyRule').innerHTML='<b>专业思考：</b>先看连五，再看冲四、活三和双重威胁。蓝圈标出对手刚下的棋。';if(mode==='lesson'){const d=gmPuzzle(state.stage,0);gmPut(d.black,1);gmPut(d.white,2);state.hint={x:d.steps[0][0],y:d.steps[0][1]};showLesson(c);$('#moveCount').textContent='知识卡';$('#puzzleProgress').textContent='理解方法比记住答案更重要'}else if(mode==='puzzle'){const p=stageProgress();state.puzzleIndex=p.solved<6?p.solved:Math.floor(Math.random()*6);state.puzzle=gmPuzzle(state.stage,state.puzzleIndex);state.puzzleStep=0;gmPut(state.puzzle.black,1);gmPut(state.puzzle.white,2);$('#modeKicker').textContent=`第 ${state.stage+1} 阶段 · 第 ${state.puzzleIndex+1} 题`;$('#modeTitle').textContent=c.puzzleTitle;$('#coachText').textContent=state.puzzle.coach;gmPuzzleProgress();updateTurn()}else{['会找一步胜负点','会比较进攻与防守','会连想三步'].forEach((t,i)=>$$('[data-level] small')[i].textContent=t);syncLevel();$('#modeKicker').textContent=`第 ${state.stage+1} 阶段 · 自由对战`;$('#modeTitle').textContent=`五子棋实战 · 挑战${LEVEL_NAMES[state.level]}棋手`;const notes={easy:'小鸡会看一步连五和防守，适合练习基本棋形。',medium:'狐狸会比较活三、冲四和防守价值。',hard:'狮子会连想几步，小心它同时进攻两个方向。'};$('#coachText').textContent=`当前对手：${LEVEL_NAMES[state.level]}。${notes[state.level]}`;$('#moveCount').textContent='已走 0 步';$('#puzzleProgress').textContent='先连成 5 颗就获胜';updateTurn()}}
+function setupGM(mode){canvas.width=660;canvas.height=660;state.board=Array.from({length:11},()=>Array(11).fill(0));const c=currentStage();$('#coachAvatar').textContent='★';$('#tinyRule').innerHTML='<b>专业思考：</b>先看连五，再看冲四、活三和双重威胁。蓝圈标出对手刚下的棋。';if(mode==='lesson'){const d=gmPuzzle(state.stage,0);gmPut(d.black,1);gmPut(d.white,2);showLesson(c);$('#moveCount').textContent='知识卡';$('#puzzleProgress').textContent='理解方法比记住答案更重要'}else if(mode==='puzzle'){const p=stageProgress();state.puzzleIndex=p.solved<6?p.solved:Math.floor(Math.random()*6);state.puzzle=gmPuzzle(state.stage,state.puzzleIndex);state.puzzleStep=0;gmPut(state.puzzle.black,1);gmPut(state.puzzle.white,2);$('#modeKicker').textContent=`第 ${state.stage+1} 阶段 · 第 ${state.puzzleIndex+1} 题`;$('#modeTitle').textContent=c.puzzleTitle;$('#coachText').textContent=state.puzzle.coach;gmPuzzleProgress();updateTurn()}else{['会找一步胜负点','会比较进攻与防守','会连想三步'].forEach((t,i)=>$$('[data-level] small')[i].textContent=t);syncLevel();$('#modeKicker').textContent=`第 ${state.stage+1} 阶段 · 自由对战`;$('#modeTitle').textContent=`五子棋实战 · 挑战${LEVEL_NAMES[state.level]}棋手`;const notes={easy:'小鸡会看一步连五和防守，适合练习基本棋形。',medium:'狐狸会比较活三、冲四和防守价值。',hard:'狮子会连想几步，小心它同时进攻两个方向。'};$('#coachText').textContent=`当前对手：${LEVEL_NAMES[state.level]}。${notes[state.level]}`;$('#moveCount').textContent='已走 0 步';$('#puzzleProgress').textContent='先连成 5 颗就获胜';updateTurn()}}
 function setupXQ(mode){canvas.width=594;canvas.height=660;const c=currentStage();$('#coachAvatar').textContent='帥';$('#tinyRule').innerHTML='<b>记住：</b>红方先走。选中棋子后，绿色圆点就是可以走的位置。';if(mode==='lesson'){state.board=xqFromPieces(XQ_PUZZLES[state.stage][0].pieces);showLesson(c);$('#moveCount').textContent='知识卡';$('#puzzleProgress').textContent='先学规则，再亲手走棋'}else if(mode==='puzzle'){const p=stageProgress();state.puzzleIndex=p.solved<4?p.solved:Math.floor(Math.random()*4);state.puzzle=XQ_PUZZLES[state.stage][state.puzzleIndex];state.board=xqFromPieces(state.puzzle.pieces);$('#modeKicker').textContent=`第 ${state.stage+1} 站 · 第 ${state.puzzleIndex+1} 题`;$('#modeTitle').textContent=c.puzzleTitle;$('#coachText').textContent=state.puzzle.coach;$('#moveCount').textContent=`第 ${state.puzzleIndex+1} / 4 题`;$('#puzzleProgress').textContent='先选中红棋，再选择落点';updateTurn()}else{state.board=xqInitial();['会漏看好棋，适合热身','会算你下一步的反击','会推演四层并保护重要棋子'].forEach((t,i)=>$$('[data-level] small')[i].textContent=t);syncLevel();$('#modeKicker').textContent=`第 ${state.stage+1} 站 · 完整对局`;$('#modeTitle').textContent=`象棋实战 · 挑战${LEVEL_NAMES[state.level]}将军`;const notes={easy:'小鸡多数时候随意走，也会漏掉好棋。',medium:'狐狸会先想你下一步怎样吃子或将军，再决定自己的走法。',hard:'狮子会连续推演双方四层走法，重视防守、兑子和将军。'};$('#coachText').textContent=`当前对手：${LEVEL_NAMES[state.level]}。${notes[state.level]}`;$('#moveCount').textContent='已走 0 步';$('#puzzleProgress').textContent='目标：保护帅，捉住对方的将';updateTurn()}}
 function setupGo(mode){canvas.width=660;canvas.height=660;const c=currentStage();$('#coachAvatar').textContent='○';$('#tinyRule').innerHTML='<b>专业思考：</b>先看打吃和逃子，再比较连接、厚薄与地盘。狮子会模拟许多后续变化。';if(mode==='lesson'){state.puzzle=GO_PUZZLES[state.stage][0];state.board=goFromPuzzle(state.puzzle);showLesson(c);$('#pieceDemo').innerHTML='<span class="stone black"></span><span class="stone white"></span>';$('#moveCount').textContent='知识卡';$('#puzzleProgress').textContent='先学会数气，再到棋盘上试一试'}else if(mode==='puzzle'){const p=stageProgress();state.puzzleIndex=p.solved<4?p.solved:Math.floor(Math.random()*4);state.puzzle=GO_PUZZLES[state.stage][state.puzzleIndex];state.board=goFromPuzzle(state.puzzle);$('#modeKicker').textContent=`第 ${state.stage+1} 岛 · 第 ${state.puzzleIndex+1} 题`;$('#modeTitle').textContent=c.puzzleTitle;$('#coachText').textContent=state.puzzle.coach;$('#moveCount').textContent=`第 ${state.puzzleIndex+1} / 4 题`;$('#puzzleProgress').textContent='你执黑棋，找到关键交叉点';updateTurn()}else{state.board=goEmpty();state.goHistory=[goSerial(state.board)];['认识气与合法落点','会算打吃、逃子和连接','会试算多种围地方法'].forEach((t,i)=>$$('[data-level] small')[i].textContent=t);syncLevel();$('#passBtn').classList.remove('hidden');$('#goEndBtn').classList.remove('hidden');$('#modeKicker').textContent=`第 ${state.stage+1} 岛 · 9 路对战`;$('#modeTitle').textContent=`围棋实战 · 挑战${LEVEL_NAMES[state.level]}岛主`;const notes={easy:'小鸡重视合法落子和气，偶尔会漏看大场。',medium:'狐狸会比较打吃、逃子、连接和地盘。',hard:'狮子会试着往后下很多次，看看哪里能围出更多地盘。'};$('#coachText').textContent=`当前对手：${LEVEL_NAMES[state.level]}。${notes[state.level]}`;$('#moveCount').textContent='已走 0 手';$('#puzzleProgress').textContent='双方连续停一手后数子';updateTurn()}}
 const CUBE_FACES=['U','R','F','D','L','B'];
@@ -288,14 +288,73 @@ function syncLevel(){$$('[data-level]').forEach(b=>{const active=b.dataset.level
 
 // Gomoku engine
 function gmPut(points,v){points.forEach(([x,y])=>state.board[y][x]=v)}
-function drawGM(){const W=660,pad=42,cell=(W-pad*2)/10,grad=ctx.createLinearGradient(0,0,W,W);grad.addColorStop(0,'#e7be7c');grad.addColorStop(1,'#c99552');ctx.fillStyle=grad;ctx.fillRect(0,0,W,W);ctx.strokeStyle='rgba(87,54,22,.68)';ctx.lineWidth=2;for(let i=0;i<11;i++){ctx.beginPath();ctx.moveTo(pad,pad+i*cell);ctx.lineTo(W-pad,pad+i*cell);ctx.stroke();ctx.beginPath();ctx.moveTo(pad+i*cell,pad);ctx.lineTo(pad+i*cell,W-pad);ctx.stroke()}[[3,3],[7,3],[5,5],[3,7],[7,7]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(pad+x*cell,pad+y*cell,5,0,Math.PI*2);ctx.fillStyle='#714c27';ctx.fill()});for(let y=0;y<11;y++)for(let x=0;x<11;x++)if(state.board[y][x])drawStone(pad+x*cell,pad+y*cell,cell*.39,state.board[y][x]);if(state.hint){ctx.beginPath();ctx.arc(pad+state.hint.x*cell,pad+state.hint.y*cell,cell*.34,0,Math.PI*2);ctx.strokeStyle='#ff5148';ctx.lineWidth=6;ctx.setLineDash([10,8]);ctx.stroke();ctx.setLineDash([])}}
+function drawGM(){const W=660,pad=42,cell=(W-pad*2)/10,grad=ctx.createLinearGradient(0,0,W,W);grad.addColorStop(0,'#e7be7c');grad.addColorStop(1,'#c99552');ctx.fillStyle=grad;ctx.fillRect(0,0,W,W);ctx.strokeStyle='rgba(87,54,22,.68)';ctx.lineWidth=2;for(let i=0;i<11;i++){ctx.beginPath();ctx.moveTo(pad,pad+i*cell);ctx.lineTo(W-pad,pad+i*cell);ctx.stroke();ctx.beginPath();ctx.moveTo(pad+i*cell,pad);ctx.lineTo(pad+i*cell,W-pad);ctx.stroke()}[[3,3],[7,3],[5,5],[3,7],[7,7]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(pad+x*cell,pad+y*cell,5,0,Math.PI*2);ctx.fillStyle='#714c27';ctx.fill()});for(let y=0;y<11;y++)for(let x=0;x<11;x++)if(state.board[y][x])drawStone(pad+x*cell,pad+y*cell,cell*.39,state.board[y][x]);for(const [x,y] of state.hint?.points||[]){ctx.beginPath();ctx.arc(pad+x*cell,pad+y*cell,cell*.34,0,Math.PI*2);ctx.strokeStyle='#ff5148';ctx.lineWidth=6;ctx.setLineDash([10,8]);ctx.stroke();ctx.setLineDash([])}}
 function drawStone(x,y,r,v){ctx.save();ctx.shadowColor='rgba(52,35,17,.35)';ctx.shadowBlur=9;ctx.shadowOffsetY=5;const g=ctx.createRadialGradient(x-r*.35,y-r*.45,r*.08,x,y,r);if(v===1){g.addColorStop(0,'#718088');g.addColorStop(.45,'#26353b');g.addColorStop(1,'#10181c')}else{g.addColorStop(0,'#fff');g.addColorStop(.55,'#f5f2ea');g.addColorStop(1,'#c9c6bd')}ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
 function gmCoords(e){const r=canvas.getBoundingClientRect(),s=canvas.width/r.width,p=42,c=(660-p*2)/10;return{x:Math.round(((e.clientX-r.left)*s-p)/c),y:Math.round(((e.clientY-r.top)*s-p)/c)}}
 function gmClick(e){if(state.over||state.turn!==1||state.mode==='lesson')return;const{x,y}=gmCoords(e);if(x<0||y<0||x>10||y>10)return;if(state.board[y][x]){$('#coachText').textContent='这里有棋子啦，请选一个空的交叉点。';return}if(state.mode==='puzzle')return gmPuzzleMove(x,y);rememberRound();state.last=null;state.board[y][x]=1;state.moves++;draw();if(gmWin(x,y,1))return finishBattle(true);if(!state.board.some(row=>row.includes(0))){state.over=true;state.nextAction='restartBattle';showResult('和棋！','棋盘下满啦，双方都没有连成五颗。',0);return}state.turn=2;updateTurn();scheduleBoardAction(gmAI,380)}
-function gmPuzzleMove(x,y){const[a,b]=state.puzzle.steps[state.puzzleStep];if(x!==a||y!==b){
+// Check immediate threats before the lesson's planned move. Every indicated
+// point is graded by the same rule, including after a rotation or reflection.
+function gmWinningPoints(board,color){
+  return gmAvail(board).filter(({x,y})=>gmWinOn(board,x,y,color)).map(({x,y})=>[x,y]);
+}
+function gmTask(board,planned){
+  const wins=gmWinningPoints(board,1);
+  if(wins.length)return {kind:'win',points:wins,tip:'黑棋差一颗就赢啦。选红色虚线圈里的空点连成五颗。'};
+  const danger=gmWinningPoints(board,2);
+  if(danger.length===1)return {kind:'block',points:danger,tip:'白棋下一手就能连五！先下在红色虚线圈里，堵住它。'};
+  const fours=gmAvail(board).filter(({x,y})=>gmPattern(board,x,y,1).openFour>0).map(({x,y})=>[x,y]);
+  if(fours.length)return {kind:'four',points:fours,tip:'找两头都空的四颗，这叫活四。红色虚线圈任选一处就能做到。'};
+  return {kind:'lesson',points:[planned],tip:'试试红色虚线圈。看看这里能连起哪几颗黑棋。'};
+}
+function gmCurrentTask(){
+  return gmTask(state.board,state.puzzle.steps[state.puzzleStep]);
+}
+function gmShowHint(task){
+  const [x,y]=task.points[0];
+  state.hint={x,y,points:task.points};
+  $('#coachText').textContent=task.tip;
+}
+function gmPuzzleMove(x,y){
+  if(state.over||state.turn!==1||state.board[y][x])return;
+  const task=gmCurrentTask();
+  const correct=task.points.some(([a,b])=>a===x&&b===y);
+  state.hint=null;
   state.board[y][x]=1;
-  if(gmWin(x,y,1)){state.hint=null;draw();return finishPuzzle()}
-  state.board[y][x]=0;state.mistakes++;state.board[y][x]=1;state.turn=2;draw();scheduleBoardAction(()=>{state.board[y][x]=0;state.turn=1;if(state.mistakes>=2){state.hint={x:a,y:b};$('#coachText').textContent='这题很有挑战！红圈给你一个方向。'}else $('#coachText').textContent='这一步还不够有力，先想想对手会怎样回答。';draw();speak($('#coachText').textContent)},350);return}state.hint=null;state.board[y][x]=1;draw();if(state.puzzleStep===state.puzzle.steps.length-1)return finishPuzzle();state.turn=2;updateTurn();scheduleBoardAction(()=>{const r=state.puzzle.replies[state.puzzleStep];if(r)state.board[r[1]][r[0]]=2;state.puzzleStep++;state.turn=1;$('#coachText').textContent='对手挡了一边。现在找出下一步最强的进攻！';gmPuzzleProgress();updateTurn();draw();speak($('#coachText').textContent)},430)}
+  draw();
+  if(!correct){
+    state.mistakes++;state.turn=2;
+    scheduleBoardAction(()=>{
+      state.board[y][x]=0;state.turn=1;
+      if(state.mistakes>=2)gmShowHint(task);
+      else $('#coachText').textContent={
+        win:'有一步能直接连五，再找一找！',
+        block:'这一步让白棋有机会连五。先堵住白棋的缺口。',
+        four:'还没有形成活四。找三颗相连的黑棋，接上第四颗后，两头都要空着。',
+        lesson:state.puzzle.coach
+      }[task.kind];
+      draw();speak($('#coachText').textContent);
+    },350);
+    return;
+  }
+  if(task.kind==='win'||state.puzzleStep===state.puzzle.steps.length-1){
+    return finishPuzzle(task.kind==='four'?'连成活四了！白棋只能挡住一头，下一手你就能从另一头连五。':'');
+  }
+  // If either end was extended, block an actual winning point on this line.
+  const planned=state.puzzle.replies[state.puzzleStep];
+  const threats=gmWinningPoints(state.board,1);
+  const reply=threats.find(([a,b])=>a===planned[0]&&b===planned[1])||threats[0]||planned;
+  state.turn=2;updateTurn();
+  scheduleBoardAction(()=>{
+    state.board[reply[1]][reply[0]]=2;
+    state.puzzleStep++;state.mistakes=0;state.turn=1;
+    const next=gmCurrentTask();
+    $('#coachText').textContent=state.puzzle.afterReply||(
+      next.kind==='win'?'白棋挡住了一头，快从另一头连五！':
+      next.kind==='four'?'看看哪条线还能连成两头都空的四颗？':
+      '白棋挡住了一头，试试从另一头冲四，让它必须防守。');
+    gmPuzzleProgress();updateTurn();draw();speak($('#coachText').textContent);
+  },430);
+}
 function gmPuzzleProgress(){$('#moveCount').textContent=`第 ${state.puzzleIndex+1} / 6 题`;$('#puzzleProgress').textContent=state.puzzle.steps.length>1?`连续题：第 ${state.puzzleStep+1} / ${state.puzzle.steps.length} 步`:'找到这一题的关键手'}
 function gmCountOn(b,x,y,dx,dy,v){let n=0;for(let i=1;i<5;i++){const a=x+dx*i,c=y+dy*i;if(a<0||c<0||a>10||c>10||b[c][a]!==v)break;n++}return n}
 function gmWinOn(b,x,y,v){return[[1,0],[0,1],[1,1],[1,-1]].some(([a,c])=>1+gmCountOn(b,x,y,a,c,v)+gmCountOn(b,x,y,-a,-c,v)>=5)}
@@ -419,7 +478,7 @@ function advanceStage(){
   gameProgress().unlocked=Math.max(gameProgress().unlocked,state.stage+1);
   state.stage++;return true;
 }
-function finishPuzzle(){
+function finishPuzzle(explanation=''){
   state.over=true;
   const p=stageProgress(),total=puzzleTotal(),fresh=p.solved<total;
   if(fresh)p.solved++;
@@ -437,6 +496,7 @@ function finishPuzzle(){
       state.nextAction='course';title=fresh?'阶段满星！':'复习成功！';text='可以再练一题，也可以试试完整挑战。';
     }
   }
+  if(explanation)text=explanation+(p.solved>=total?' '+text:'');
   gameProgress().stars+=reward;save();showResult(title,text,reward);
 }
 function finishBattle(won){state.over=true;gameProgress().stars+=won?4:1;state.nextAction='restartBattle';save();showResult(won?'实战获胜！':'这盘又进步了！',won?'你把学到的本领用进了真正的对局。':'输棋也是学习。复盘刚才的危险，再挑战一次。',won?4:1)}
@@ -447,7 +507,7 @@ function showResult(title,text,reward){
   $('#coachText').textContent=text;
   $('.reward').classList.toggle('hidden',!reward);
 $('#resultTitle').textContent=title;$('#resultText').textContent=text;$('#rewardStars').textContent=reward;$('#continueBtn').textContent=state.nextAction==='nextLesson'?'去看知识卡':state.nextAction==='nextPuzzle'?'挑战下一题':state.nextAction==='restartBattle'?(state.game==='cube'?'再挑战一次':'再下一盘'):'回到成长路线';$('#celebration').classList.add('show');$('#continueBtn').focus?.({preventScroll:true});$('#celebration').scrollIntoView({block:'nearest'});speak(title+text)}
-function hint(){if(state.over||state.mode!=='lesson'&&!['r',1].includes(state.turn))return;if(state.mode==='lesson'){$('#coachText').textContent=currentStage().rule}else if(state.game==='cube'){$('#coachText').textContent=`试试圈出的按钮。${cubeInstruction(state.cubeSequence[state.puzzleStep])}转一下。`;highlightCube()}else if(state.mode==='battle'){if(state.game==='gomoku')$('#coachText').textContent='先检查电脑有没有四，再找自己的双重威胁。';else if(state.game==='xiangqi')$('#coachText').textContent=state.selected?'绿点都是这颗棋可以走的位置。先看看能不能吃子或将军。':'先检查自己的帅有没有危险，再找能吃子或将军的棋。';else $('#coachText').textContent='先看看有没有只剩一口气的棋，再想哪里能连接自己、围出地盘。'}else if(state.game==='gomoku'){const[x,y]=state.puzzle.steps[state.puzzleStep];state.hint={x,y};$('#coachText').textContent='红色虚线圈是关键点。想想它连接了哪些棋子？'}else if(state.game==='xiangqi'){state.hint=state.selected?{y:state.puzzle.to[0],x:state.puzzle.to[1]}:{y:state.puzzle.from[0],x:state.puzzle.from[1]};$('#coachText').textContent=state.selected?'黄色圈标出了目标位置。':'黄色圈标出了要先选择的棋子。'}else{const[x,y]=state.puzzle.to;state.hint={x,y};$('#coachText').textContent='黄色圈标出了关键交叉点。数一数落子前后的气。'}draw();speak($('#coachText').textContent)}
+function hint(){if(state.over||state.mode!=='lesson'&&!['r',1].includes(state.turn))return;if(state.mode==='lesson'){$('#coachText').textContent=currentStage().rule}else if(state.game==='cube'){$('#coachText').textContent=`试试圈出的按钮。${cubeInstruction(state.cubeSequence[state.puzzleStep])}转一下。`;highlightCube()}else if(state.mode==='battle'){if(state.game==='gomoku')$('#coachText').textContent='先检查电脑有没有四，再找自己的双重威胁。';else if(state.game==='xiangqi')$('#coachText').textContent=state.selected?'绿点都是这颗棋可以走的位置。先看看能不能吃子或将军。':'先检查自己的帅有没有危险，再找能吃子或将军的棋。';else $('#coachText').textContent='先看看有没有只剩一口气的棋，再想哪里能连接自己、围出地盘。'}else if(state.game==='gomoku'){gmShowHint(gmCurrentTask())}else if(state.game==='xiangqi'){state.hint=state.selected?{y:state.puzzle.to[0],x:state.puzzle.to[1]}:{y:state.puzzle.from[0],x:state.puzzle.from[1]};$('#coachText').textContent=state.selected?'黄色圈标出了目标位置。':'黄色圈标出了要先选择的棋子。'}else{const[x,y]=state.puzzle.to;state.hint={x,y};$('#coachText').textContent='黄色圈标出了关键交叉点。数一数落子前后的气。'}draw();speak($('#coachText').textContent)}
 
 canvas.addEventListener('click',e=>state.game==='gomoku'?gmClick(e):state.game==='xiangqi'?xqClick(e):state.game==='go'?goClick(e):null);
 $$('[data-open-game]').forEach(b=>b.onclick=()=>openGame(b.dataset.openGame));
